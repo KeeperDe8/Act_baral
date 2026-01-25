@@ -4,12 +4,30 @@ require_once __DIR__ . '/partials/header.php';
 $message = '';
 $error = '';
 
+// If already logged in, send user to the right landing page
+$user = current_user();
+if ($user) {
+    if (($user['role'] ?? '') === 'admin') {
+        redirect('admin/dashboard.php');
+    } elseif (($user['role'] ?? '') === 'staff') {
+        redirect('staff/dashboard.php');
+    } else {
+        redirect('index.php');
+    }
+}
+
 if (is_post()) {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
     $result = login_user($username, $password);
     if ($result['ok']) {
+        $user = current_user();
+        if (($user['role'] ?? '') === 'admin') {
+            redirect('admin/dashboard.php');
+        } elseif (($user['role'] ?? '') === 'staff') {
+            redirect('staff/dashboard.php');
+        }
         redirect('index.php');
     } else {
         $error = $result['message'];

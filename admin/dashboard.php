@@ -38,6 +38,14 @@ $recentOrders = $pdo->query("SELECT o.*, u.email
         </a>
     </div>
     <div class="col-12 col-md-6 col-lg-3">
+        <a class="card text-decoration-none" href="<?= h(url('admin/inventory.php')) ?>">
+            <div class="card-body">
+                <div class="text-muted small">View</div>
+                <div class="fw-semibold">Inventory</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
         <a class="card text-decoration-none" href="<?= h(url('admin/customers.php')) ?>">
             <div class="card-body">
                 <div class="text-muted small">Manage</div>
