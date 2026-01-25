@@ -27,12 +27,15 @@ if (is_post() && isset($_POST['delete_item'])) {
 ?>
 
 <h2>Your Cart</h2>
-<?php if ($message): ?><div class="notice"><?= h($message) ?></div><?php endif; ?>
+<?php if ($message): ?><div class="alert alert-success"><?= h($message) ?></div><?php endif; ?>
 
 <?php if (!$items): ?>
-    <p>Your cart is empty.</p>
+	<div class="alert alert-info">Your cart is empty.</div>
 <?php else: ?>
-<table>
+	<div class="card">
+		<div class="card-body">
+			<div class="table-responsive">
+				<table class="table table-striped align-middle mb-0">
     <thead>
         <tr>
             <th>Product</th>
@@ -50,26 +53,33 @@ if (is_post() && isset($_POST['delete_item'])) {
             <td>
                 <form method="post">
                     <input type="hidden" name="item_id" value="<?= h($item['id']) ?>">
-                    <input type="number" name="quantity" min="1" value="<?= h($item['quantity']) ?>" style="width:90px;">
-                    <button type="submit" name="update_item">Update</button>
+					<div class="d-flex gap-2">
+						<input class="form-control form-control-sm" type="number" name="quantity" min="1" value="<?= h($item['quantity']) ?>" style="width: 90px;">
+						<button class="btn btn-sm btn-outline-primary" type="submit" name="update_item">Update</button>
+					</div>
                 </form>
             </td>
             <td>₱<?= h($item['price'] * $item['quantity']) ?></td>
             <td>
                 <form method="post">
                     <input type="hidden" name="item_id" value="<?= h($item['id']) ?>">
-                    <button type="submit" name="delete_item" class="secondary">Remove</button>
+					<button class="btn btn-sm btn-outline-danger" type="submit" name="delete_item">Remove</button>
                 </form>
             </td>
         </tr>
     <?php endforeach; ?>
     </tbody>
-</table>
+				</table>
+			</div>
 
-<h3>Grand Total: ₱<?= h($grand) ?></h3>
-<form method="post" action="<?= h(url('checkout.php')) ?>">
-    <input type="submit" value="Checkout">
-</form>
+			<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+				<div class="h5 mb-0">Grand Total: ₱<?= h($grand) ?></div>
+				<form method="post" action="<?= h(url('checkout.php')) ?>">
+					<button class="btn btn-primary" type="submit">Checkout</button>
+				</form>
+			</div>
+		</div>
+	</div>
 <?php endif; ?>
 
 <?php require_once __DIR__ . '/partials/footer.php'; ?>

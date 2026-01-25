@@ -17,14 +17,29 @@ if (is_post()) {
 }
 ?>
 
-<h2>Login</h2>
-<?php if ($error): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
-<form method="post">
-    <label>Username or Email</label>
-    <input type="text" name="username" required>
-    <label>Password</label>
-    <input type="password" name="password" required>
-    <input type="submit" value="Login">
-</form>
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Login</h2>
+                <?php if ($error): ?><div class="alert alert-danger"><?= h($error) ?></div><?php endif; ?>
+                <form method="post" class="vstack gap-3">
+                    <div>
+                        <label class="form-label">Username or Email</label>
+                        <input class="form-control" type="text" name="username" required>
+                    </div>
+                    <div>
+                        <label class="form-label">Password</label>
+                        <input class="form-control" type="password" name="password" required>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Login</button>
+                </form>
+                <div class="text-muted small mt-3">
+                    No account? <a href="<?= h(url('register.php')) ?>">Register & verify OTP</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <?php require_once __DIR__ . '/partials/footer.php'; ?>

@@ -94,8 +94,11 @@ function register_regular_user(string $email, string $username, string $firstNam
         'c' => $now,
     ]);
 
+    // Capture the new user id immediately; audit_log() also writes to DB and would overwrite lastInsertId().
+    $userId = (int)$pdo->lastInsertId();
+
     audit_log(null, 'register_request', 'Registration requested for ' . $email);
-    return ['ok' => true, 'user_id' => $pdo->lastInsertId()];
+    return ['ok' => true, 'user_id' => $userId];
 }
 
 function set_user_password(int $userId, string $password): void {

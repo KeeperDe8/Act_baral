@@ -1,0 +1,2 @@
+# Local secrets (never commit)
+/lib/local_secrets.php

@@ -47,3 +47,22 @@ function url(string $path): string {
     }
     return $base . '/' . $path;
 }
+
+function product_image_url(array $product): string {
+    $id = isset($product['id']) ? (string)$product['id'] : '';
+    if ($id !== '') {
+        $baseDir = dirname(__DIR__);
+        $candidates = [
+            $baseDir . '/assets/products/' . $id . '.jpg',
+            $baseDir . '/assets/products/' . $id . '.png',
+            $baseDir . '/assets/products/' . $id . '.webp',
+        ];
+        foreach ($candidates as $candidatePath) {
+            if (file_exists($candidatePath)) {
+                $ext = pathinfo($candidatePath, PATHINFO_EXTENSION);
+                return url('assets/products/' . $id . '.' . $ext);
+            }
+        }
+    }
+    return url('assets/product-placeholder.svg');
+}

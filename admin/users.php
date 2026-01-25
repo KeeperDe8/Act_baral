@@ -74,91 +74,134 @@ if (is_post() && isset($_POST['update_staff'])) {
 $staff = $pdo->query("SELECT id, username, email, status FROM users WHERE role = 'staff' ORDER BY id DESC")->fetchAll();
 ?>
 
-<h2>Staff Management</h2>
-<?php if ($message): ?><div class="notice"><?= h($message) ?></div><?php endif; ?>
-<?php if ($error): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
+<div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">Staff Management</h2>
+        <div class="text-muted">Admin can create, edit, reset, and delete staff accounts</div>
+    </div>
+</div>
 
-<div class="grid-2">
-    <div class="card">
-        <h3>Create Staff User</h3>
-        <form method="post">
-            <div class="grid-2">
-                <div class="form-group">
-                    <label>First Name</label>
-                    <input type="text" name="first_name" required>
-                </div>
-                <div class="form-group">
-                    <label>Last Name</label>
-                    <input type="text" name="last_name" required>
-                </div>
+<?php if ($message): ?><div class="alert alert-success"><?= h($message) ?></div><?php endif; ?>
+<?php if ($error): ?><div class="alert alert-danger"><?= h($error) ?></div><?php endif; ?>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="card">
+            <div class="card-header fw-semibold">Create Staff User</div>
+            <div class="card-body">
+                <form method="post" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        <input class="form-control" type="text" name="first_name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        <input class="form-control" type="text" name="last_name" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Username</label>
+                        <input class="form-control" type="text" name="username" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" name="email" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Password</label>
+                        <input class="form-control" type="password" name="password" required>
+                        <div class="form-text">Minimum 6 characters.</div>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary" type="submit" name="create_staff">Create</button>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username" required>
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" name="email" required>
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" required>
-            </div>
-            <input type="submit" name="create_staff" value="Create">
-        </form>
+        </div>
     </div>
 
-    <div class="card">
-        <h3>Existing Staff Users</h3>
-        <table class="table-compact">
-    <thead>
-        <tr>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Status</th>
-            <th>Edit</th>
-            <th>Reset Password</th>
-            <th>Delete</th>
-        </tr>
-    </thead>
-    <tbody>
-    <?php foreach ($staff as $s): ?>
-        <tr>
-            <td><?= h($s['username']) ?></td>
-            <td><?= h($s['email']) ?></td>
-            <td><span class="badge <?= h($s['status']) ?>"><?= h($s['status']) ?></span></td>
-            <td>
-                <form method="post">
-                    <input type="hidden" name="user_id" value="<?= h($s['id']) ?>">
-                    <div class="grid-2">
-                        <input type="text" name="username" value="<?= h($s['username']) ?>" required>
-                        <input type="email" name="email" value="<?= h($s['email']) ?>" required>
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header fw-semibold">Existing Staff Users</div>
+            <div class="card-body">
+                <?php if (!$staff): ?>
+                    <div class="text-muted">No staff accounts found.</div>
+                <?php else: ?>
+                    <div class="accordion" id="staffAccordion">
+                        <?php foreach ($staff as $idx => $s): $collapseId = 'collapseStaff' . $s['id']; $headingId = 'headingStaff' . $s['id']; ?>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="<?= h($headingId) ?>">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#<?= h($collapseId) ?>" aria-expanded="false" aria-controls="<?= h($collapseId) ?>">
+                                        <div class="d-flex flex-wrap align-items-center gap-2 w-100">
+                                            <span class="fw-semibold"><?= h($s['username']) ?></span>
+                                            <span class="text-muted">(<?= h($s['email']) ?>)</span>
+                                            <span class="ms-auto">
+                                                <?php if ($s['status'] === 'active'): ?>
+                                                    <span class="badge text-bg-success">active</span>
+                                                <?php elseif ($s['status'] === 'pending'): ?>
+                                                    <span class="badge text-bg-warning">pending</span>
+                                                <?php else: ?>
+                                                    <span class="badge text-bg-secondary">disabled</span>
+                                                <?php endif; ?>
+                                            </span>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="<?= h($collapseId) ?>" class="accordion-collapse collapse" aria-labelledby="<?= h($headingId) ?>" data-bs-parent="#staffAccordion">
+                                    <div class="accordion-body">
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <form method="post" class="row g-2 align-items-end">
+                                                    <input type="hidden" name="user_id" value="<?= h($s['id']) ?>">
+                                                    <div class="col-12 col-md-4">
+                                                        <label class="form-label">Username</label>
+                                                        <input class="form-control" type="text" name="username" value="<?= h($s['username']) ?>" required>
+                                                    </div>
+                                                    <div class="col-12 col-md-5">
+                                                        <label class="form-label">Email</label>
+                                                        <input class="form-control" type="email" name="email" value="<?= h($s['email']) ?>" required>
+                                                    </div>
+                                                    <div class="col-12 col-md-3">
+                                                        <label class="form-label">Status</label>
+                                                        <select class="form-select" name="status">
+                                                            <option value="active" <?= $s['status'] === 'active' ? 'selected' : '' ?>>active</option>
+                                                            <option value="disabled" <?= $s['status'] === 'disabled' ? 'selected' : '' ?>>disabled</option>
+                                                            <option value="pending" <?= $s['status'] === 'pending' ? 'selected' : '' ?>>pending</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-12 d-flex gap-2">
+                                                        <button class="btn btn-outline-primary" type="submit" name="update_staff">Save changes</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <form method="post" class="row g-2 align-items-end">
+                                                    <input type="hidden" name="user_id" value="<?= h($s['id']) ?>">
+                                                    <div class="col-12 col-md-6">
+                                                        <label class="form-label">New password</label>
+                                                        <input class="form-control" type="password" name="new_password" required>
+                                                    </div>
+                                                    <div class="col-12 col-md-6 d-flex gap-2">
+                                                        <button class="btn btn-outline-warning" type="submit" name="reset_password">Reset password</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+
+                                            <div class="col-12">
+                                                <form method="post" onsubmit="return confirm('Delete this staff user?');">
+                                                    <input type="hidden" name="user_id" value="<?= h($s['id']) ?>">
+                                                    <button class="btn btn-outline-danger" type="submit" name="delete_staff">Delete staff</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
-                    <select name="status">
-                        <option value="active" <?= $s['status'] === 'active' ? 'selected' : '' ?>>active</option>
-                        <option value="disabled" <?= $s['status'] === 'disabled' ? 'selected' : '' ?>>disabled</option>
-                        <option value="pending" <?= $s['status'] === 'pending' ? 'selected' : '' ?>>pending</option>
-                    </select>
-                    <button type="submit" name="update_staff">Update</button>
-                </form>
-            </td>
-            <td>
-                <form method="post">
-                    <input type="hidden" name="user_id" value="<?= h($s['id']) ?>">
-                    <input type="password" name="new_password" placeholder="New password" required>
-                    <button type="submit" name="reset_password">Reset</button>
-                </form>
-            </td>
-            <td>
-                <form method="post">
-                    <input type="hidden" name="user_id" value="<?= h($s['id']) ?>">
-                    <button type="submit" name="delete_staff" class="secondary">Delete</button>
-                </form>
-            </td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-        </table>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
 </div>
 

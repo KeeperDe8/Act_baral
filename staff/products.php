@@ -61,78 +61,98 @@ if (is_post() && isset($_POST['delete_product'])) {
 $products = $pdo->query("SELECT * FROM products ORDER BY id DESC")->fetchAll();
 ?>
 
-<h2>Product Management</h2>
-<?php if ($message): ?><div class="notice"><?= h($message) ?></div><?php endif; ?>
-<?php if ($error): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
+<div class="d-flex align-items-end justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+        <h2 class="mb-0">Product Management</h2>
+        <div class="text-muted">Add, update, and manage PC parts inventory</div>
+    </div>
+</div>
 
-<div class="grid-2">
-    <div class="card">
-        <h3>Add Product</h3>
-        <form method="post">
-            <div class="form-group">
-                <label>Name</label>
-                <input type="text" name="name" required>
+<?php if ($message): ?><div class="alert alert-success"><?= h($message) ?></div><?php endif; ?>
+<?php if ($error): ?><div class="alert alert-danger"><?= h($error) ?></div><?php endif; ?>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-5">
+        <div class="card">
+            <div class="card-header fw-semibold">Add Product</div>
+            <div class="card-body">
+                <form method="post" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Name</label>
+                        <input class="form-control" type="text" name="name" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Price</label>
+                        <input class="form-control" type="number" step="0.01" name="price" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Stock</label>
+                        <input class="form-control" type="number" name="stock" required>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary" type="submit" name="add_product">Add</button>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label>Description</label>
-                <textarea name="description"></textarea>
-            </div>
-            <div class="grid-2">
-                <div class="form-group">
-                    <label>Price</label>
-                    <input type="number" step="0.01" name="price" required>
-                </div>
-                <div class="form-group">
-                    <label>Stock</label>
-                    <input type="number" name="stock" required>
-                </div>
-            </div>
-            <input type="submit" name="add_product" value="Add">
-        </form>
+        </div>
     </div>
 
-    <div class="card">
-        <h3>Existing Products</h3>
-        <table>
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Price</th>
-            <th>Stock</th>
-            <th>Edit</th>
-            <th>Delete</th>
-        </tr>
-    </thead>
-    <tbody>
-    <?php foreach ($products as $p): ?>
-        <tr>
-            <td><?= h($p['name']) ?></td>
-            <td>₱<?= h($p['price']) ?></td>
-            <td><?= h($p['stock']) ?></td>
-            <td>
-                <form method="post">
-                    <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
-                    <div class="grid-2">
-                        <input type="text" name="name" value="<?= h($p['name']) ?>" required>
-                        <input type="text" name="description" value="<?= h($p['description']) ?>">
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header fw-semibold">Existing Products</div>
+            <div class="card-body">
+                <?php if (!$products): ?>
+                    <div class="text-muted">No products found.</div>
+                <?php else: ?>
+                    <div class="accordion" id="productsAccordion">
+                        <?php foreach ($products as $p): $collapseId = 'collapseProduct' . $p['id']; $headingId = 'headingProduct' . $p['id']; ?>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="<?= h($headingId) ?>">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#<?= h($collapseId) ?>" aria-expanded="false" aria-controls="<?= h($collapseId) ?>">
+                                        <div class="d-flex flex-wrap align-items-center gap-2 w-100">
+                                            <span class="fw-semibold"><?= h($p['name']) ?></span>
+                                            <span class="text-muted">₱<?= h($p['price']) ?></span>
+                                            <span class="ms-auto badge text-bg-secondary">Stock: <?= h($p['stock']) ?></span>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="<?= h($collapseId) ?>" class="accordion-collapse collapse" aria-labelledby="<?= h($headingId) ?>" data-bs-parent="#productsAccordion">
+                                    <div class="accordion-body">
+                                        <form method="post" class="row g-2 align-items-end">
+                                            <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
+                                            <div class="col-12">
+                                                <label class="form-label">Name</label>
+                                                <input class="form-control" type="text" name="name" value="<?= h($p['name']) ?>" required>
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label">Description</label>
+                                                <input class="form-control" type="text" name="description" value="<?= h((string)$p['description']) ?>">
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Price</label>
+                                                <input class="form-control" type="number" step="0.01" name="price" value="<?= h($p['price']) ?>" required>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label">Stock</label>
+                                                <input class="form-control" type="number" name="stock" value="<?= h($p['stock']) ?>" required>
+                                            </div>
+                                            <div class="col-12 d-flex gap-2 mt-2">
+                                                <button class="btn btn-outline-primary" type="submit" name="update_product">Save</button>
+                                                <button class="btn btn-outline-danger" type="submit" name="delete_product" onclick="return confirm('Delete this product?');">Delete</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     </div>
-                    <div class="grid-2">
-                        <input type="number" step="0.01" name="price" value="<?= h($p['price']) ?>" required>
-                        <input type="number" name="stock" value="<?= h($p['stock']) ?>" required>
-                    </div>
-                    <button type="submit" name="update_product">Save</button>
-                </form>
-            </td>
-            <td>
-                <form method="post">
-                    <input type="hidden" name="product_id" value="<?= h($p['id']) ?>">
-                    <button type="submit" name="delete_product" class="secondary">Delete</button>
-                </form>
-            </td>
-        </tr>
-    <?php endforeach; ?>
-    </tbody>
-        </table>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
 </div>
 

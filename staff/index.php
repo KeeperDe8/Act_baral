@@ -1,3 +1,3 @@
 <?php
 require_once __DIR__ . '/../lib/bootstrap.php';
-redirect('staff/products.php');
+redirect('staff/dashboard.php');

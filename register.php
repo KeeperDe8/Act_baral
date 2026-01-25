@@ -26,7 +26,8 @@ if (is_post()) {
         if (!$result['ok']) {
             $error = $result['message'];
         } else {
-            $code = (string)random_int(100000, 999999);
+            // 6-digit OTP (keeps leading zeros if ever generated)
+            $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $pdo = db();
             $stmt = $pdo->prepare("INSERT INTO otp_codes (user_id, code, expires_at, created_at) VALUES (:u, :c, :e, :t)");
             $stmt->execute([
@@ -36,56 +37,62 @@ if (is_post()) {
                 't' => date('Y-m-d H:i:s'),
             ]);
 
-            send_email($email, 'Your OTP Code', 'Your OTP code is: ' . $code);
+            $body = '<p>Your OTP code is:</p><h2 style="letter-spacing:2px;">' . h($code) . '</h2><p>This code expires in 10 minutes.</p>';
+            send_email($email, 'Your OTP Code', $body);
             $message = 'OTP sent. Please verify.';
+            // Keep pending email/user in session to prevent typos on verify page
+            $_SESSION['pending_email'] = $email;
+            $_SESSION['pending_user_id'] = (int)$result['user_id'];
             redirect('verify_otp.php?email=' . urlencode($email));
         }
     }
 }
 ?>
 
-<div class="card">
-    <h2>Create Account</h2>
-    <?php if ($error): ?><div class="error"><?= h($error) ?></div><?php endif; ?>
-    <form method="post">
-        <div class="grid-2">
-            <div class="form-group">
-                <label>First Name</label>
-                <input type="text" name="first_name" required>
-            </div>
-            <div class="form-group">
-                <label>Last Name</label>
-                <input type="text" name="last_name" required>
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-1">Create Account</h2>
+                <div class="text-muted mb-3">We’ll send a one-time OTP to verify your email.</div>
+                <?php if ($error): ?><div class="alert alert-danger"><?= h($error) ?></div><?php endif; ?>
+                <form method="post" class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        <input class="form-control" type="text" name="first_name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        <input class="form-control" type="text" name="last_name" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input class="form-control" type="text" name="username" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" name="email" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <input class="form-control" type="password" name="password" id="password" required>
+                        <div class="password-meter">
+                            <div class="password-strength" id="passwordStrengthBar"></div>
+                        </div>
+                        <div class="strength-text" id="passwordStrengthText">Enter a password</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Confirm Password</label>
+                        <input class="form-control" type="password" name="confirm_password" required>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-primary" type="submit">Register</button>
+                        <a class="btn btn-outline-secondary" href="<?= h(url('login.php')) ?>">Back to login</a>
+                    </div>
+                </form>
             </div>
         </div>
-
-        <div class="form-group">
-            <label>Username</label>
-            <input type="text" name="username" required>
-        </div>
-
-        <div class="form-group">
-            <label>Email</label>
-            <input type="email" name="email" required>
-        </div>
-
-        <div class="grid-2">
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" id="password" required>
-                <div class="password-meter">
-                    <div class="password-strength" id="passwordStrengthBar"></div>
-                </div>
-                <div class="strength-text" id="passwordStrengthText">Enter a password</div>
-            </div>
-            <div class="form-group">
-                <label>Confirm Password</label>
-                <input type="password" name="confirm_password" required>
-            </div>
-        </div>
-
-        <input type="submit" value="Register">
-    </form>
+    </div>
 </div>
 
 <script>

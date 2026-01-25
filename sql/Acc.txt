@@ -1,0 +1,4 @@
+admin_sec / Admin123!
+staff_user / Staff123!
+guest_user / Guest123! 
+customer_user / Customer123!
